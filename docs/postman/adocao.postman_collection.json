@@ -1,0 +1,50 @@
+{
+  "info": {
+    "name": "Sistema de Adoção de Animais",
+    "description": "Testes HTTP da base Laravel para o Trabalho 3.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://127.0.0.1:8000", "type": "string"}
+  ],
+  "item": [
+    {
+      "name": "Consultar status da API",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/status"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('A API responde com status 200', () => pm.response.to.have.status(200));",
+              "pm.test('O resultado é ok', () => pm.expect(pm.response.json().data.status).to.eql('ok'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verificar erro de rota desconhecida",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/rota-inexistente"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('A rota devolve status 404', () => pm.response.to.have.status(404));",
+              "pm.test('O erro vem em JSON', () => pm.expect(pm.response.json().message).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
