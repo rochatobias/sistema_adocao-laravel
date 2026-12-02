@@ -59,17 +59,23 @@ Em outra janela do PowerShell, rode `Invoke-RestMethod http://127.0.0.1:8000/api
 
 Para usar MySQL 8.4, siga o guia do seu sistema até copiar o `.env`. Crie um banco MySQL vazio chamado `ong_adocao_laravel`, deixe `DB_CONNECTION=mysql` e preencha `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` e `DB_PASSWORD` com a configuração local. Execute os mesmos comandos de instalação, migrations e inicialização.
 
+### Dados para demonstração
+
+Depois de integrar as migrations de usuários e animais e os seeders da dupla, rode `php artisan migrate --seed` no banco local. O fluxo da coleção usa contas fictícias de administrador e adotante. Por padrão a coleção espera `admin@example.test` e `adotante@example.test`. Preencha as senhas que o `UsuarioSeeder` definir. O `AdotanteSeeder` prepara o perfil de `adotante@example.test`.
+
 ## Testes
 
-No **Postman**, use **Import** e selecione [docs/postman/adocao.postman_collection.json](docs/postman/adocao.postman_collection.json). A variável `base_url` começa em `http://127.0.0.1:8000`. A coleção da base verifica:
+No **Postman**, use **Import** e selecione [docs/postman/adocao.postman_collection.json](docs/postman/adocao.postman_collection.json). A variável `base_url` começa em `http://127.0.0.1:8000`. Estas duas rotas podem ser verificadas assim que o servidor estiver rodando.
 
 | Requisição | Resultado esperado |
 | --- | --- |
 | `GET /api/status` | `200` com `{"data":{"status":"ok"}}` |
 | `GET /api/rota-inexistente` | `404` em JSON, com o campo `message` |
 
-Rode `php artisan test` para executar os testes automatizados. Os casos de autenticação, CRUD e adoção que entrarão na coleção estão no [plano de trabalho](docs/DIVISAO.md).
+Após integrar o catálogo e a autenticação, preencha `senha_admin` e `senha_adotante` nas variáveis da coleção. Execute a pasta **Fluxo de adoção** em ordem. Ela obtém dois tokens, cadastra um animal, abre a solicitação, confere a restrição de aprovação e verifica que o animal fica como `adotado`. A pasta **ViaCEP** usa o token do adotante e pode ser executada separadamente. Deixe tokens e senhas em branco ao versionar uma nova exportação.
+
+Rode `php artisan test` para executar os testes automatizados. Os [casos de teste e contratos](docs/TESTES.md) incluem exemplos de dados, respostas esperadas e as dependências entre os módulos.
 
 ## Estado do projeto
 
-Esta é a base inicial em Laravel 13, com dependências fixadas pelo Composer, rotas de API, tratamento JSON, Sanctum configurado e migration de tokens. A emissão e revogação de tokens, os CRUDs, as regras de adoção e os dados fictícios da apresentação serão implementados nas branches da dupla.
+Esta versão tem CRUD de perfis de adotantes, CRUD de solicitações, regras de adoção e consulta opcional de CEP. Para rodar o fluxo completo pelo Postman ainda é necessário integrar a emissão de tokens e o catálogo de animais. As instruções acima usam SQLite para instalação local. Antes de rodar as migrations com MySQL, integre a criação de `animais` na ordem indicada no [contrato de integração](docs/TESTES.md).

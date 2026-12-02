@@ -65,7 +65,7 @@ sistema_adocao-laravel/
 └── README.md                               # Tobias: instalação, configuração e entrega
 ```
 
-As pastas dos módulos já estão montadas. As classes de negócio e os endpoints previstos abaixo serão adicionados pelos responsáveis.
+O [roteiro de testes](TESTES.md) reúne os contratos usados para integrar os módulos e os casos de demonstração.
 
 ## Contrato para desenvolver em paralelo
 
@@ -84,7 +84,7 @@ As pastas dos módulos já estão montadas. As classes de negócio e os endpoint
 
 ## Integração opcional com ViaCEP
 
-Se o CRUD e a autenticação já estiverem funcionando, Tobias pode adicionar `GET /api/localidades/cep/{cep}` para auxiliar no preenchimento do cadastro. A API recebe um CEP de oito dígitos e consulta o ViaCEP com o cliente HTTP do Laravel. Devolve CEP, cidade e UF. Na apresentação, use `01001000`; para testar, simule CEP inexistente ou serviço indisponível com `Http::fake()`. Mantenha a consulta separada do `POST` de perfil e das solicitações para que o fluxo principal funcione durante uma queda do provedor. [Documentação do ViaCEP](https://viacep.com.br/)
+A rota `GET /api/localidades/cep/{cep}` auxilia no preenchimento do cadastro. Ela recebe um CEP de oito dígitos e devolve CEP, cidade e UF. A consulta é independente do cadastro e das solicitações. Para a apresentação, use `01001000`. Os testes simulam respostas do serviço com `Http::fake()`. [Documentação do ViaCEP](https://viacep.com.br/)
 
 ## Fluxo de trabalho no Git
 

@@ -1,11 +1,19 @@
 {
   "info": {
     "name": "Sistema de Adoção de Animais",
-    "description": "Testes HTTP da base Laravel para o Trabalho 3.",
+    "description": "Testes HTTP do Trabalho 3. Rode a pasta Fluxo de adoção após integrar autenticação, catálogo e seeders.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    {"key": "base_url", "value": "http://127.0.0.1:8000", "type": "string"}
+    { "key": "base_url", "value": "http://127.0.0.1:8000", "type": "string" },
+    { "key": "email_admin", "value": "admin@example.test", "type": "string" },
+    { "key": "email_adotante", "value": "adotante@example.test", "type": "string" },
+    { "key": "senha_admin", "value": "", "type": "string" },
+    { "key": "senha_adotante", "value": "", "type": "string" },
+    { "key": "token_admin", "value": "", "type": "string" },
+    { "key": "token_adotante", "value": "", "type": "string" },
+    { "key": "animal_id", "value": "", "type": "string" },
+    { "key": "solicitacao_id", "value": "", "type": "string" }
   ],
   "item": [
     {
@@ -43,6 +51,501 @@
               "pm.test('O erro vem em JSON', () => pm.expect(pm.response.json().message).to.be.a('string'));"
             ]
           }
+        }
+      ]
+    },
+    {
+      "name": "Fluxo de adoção",
+      "description": "Preencha as senhas fictícias e execute a pasta em ordem. Um novo animal é criado a cada execução.",
+      "item": [
+        {
+          "name": "Obter token de administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/tokens",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_admin}}\",\n  \"password\": \"{{senha_admin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado', () => { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "pm.test('Guarda o token para as próximas requisições', () => {",
+                  "    const dados = pm.response.json();",
+                  "    const token = dados.data?.token ?? dados.token;",
+                  "    pm.expect(token).to.be.a('string').and.not.empty;",
+                  "    pm.collectionVariables.set('token_admin', token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obter token de adotante",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/tokens",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_adotante}}\",\n  \"password\": \"{{senha_adotante}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado', () => { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "pm.test('Guarda o token para as próximas requisições', () => {",
+                  "    const dados = pm.response.json();",
+                  "    const token = dados.data?.token ?? dados.token;",
+                  "    pm.expect(token).to.be.a('string').and.not.empty;",
+                  "    pm.collectionVariables.set('token_adotante', token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bloquear listagem sem token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/solicitacoes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado', () => { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar perfil do adotante",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/adotantes",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_adotante}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado', () => { pm.response.to.have.status(200); });",
+                  "pm.test('A conta tem um perfil', () => pm.expect(pm.response.json().data).not.to.be.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cadastrar animal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/animais",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Pipoca {{$timestamp}}\",\n  \"especie\": \"Gato\",\n  \"idade_anos\": 2,\n  \"porte\": \"Pequeno\",\n  \"vacinado\": true,\n  \"descricao\": \"Animal fictício para teste da API.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado', () => { pm.response.to.have.status(201); });",
+                  "pm.test('Guarda o ID criado', () => {",
+                  "    const id = pm.response.json().data.id;",
+                  "    pm.expect(id).to.be.a('number');",
+                  "    pm.collectionVariables.set('animal_id', id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar solicitação",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/solicitacoes",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_adotante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"animal_id\": {{animal_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado', () => { pm.response.to.have.status(201); });",
+                  "pm.test('Guarda o ID criado', () => {",
+                  "    const id = pm.response.json().data.id;",
+                  "    pm.expect(id).to.be.a('number');",
+                  "    pm.collectionVariables.set('solicitacao_id', id);",
+                  "});",
+                  "pm.test('Solicitação nasce pendente', () => pm.expect(pm.response.json().data.status).to.eql('pendente'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bloquear aprovação pelo adotante",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/solicitacoes/{{solicitacao_id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_adotante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"aprovado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado', () => { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aprovar solicitação como administrador",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/solicitacoes/{{solicitacao_id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"aprovado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado', () => { pm.response.to.have.status(200); });",
+                  "pm.test('Solicitação aprovada', () => pm.expect(pm.response.json().data.status).to.eql('aprovado'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar que o animal foi adotado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/animais/{{animal_id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado', () => { pm.response.to.have.status(200); });",
+                  "pm.test('Status do animal atualizado', () => pm.expect(pm.response.json().data.status).to.eql('adotado'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Preservar histórico da solicitação aprovada",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/solicitacoes/{{solicitacao_id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado', () => { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ViaCEP (opcional)",
+      "description": "Rode após obter o token de adotante. A consulta válida depende do serviço externo.",
+      "item": [
+        {
+          "name": "Consultar CEP",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/localidades/cep/01001000",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_adotante}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado', () => { pm.response.to.have.status(200); });",
+                  "pm.test('CEP de São Paulo', () => pm.expect(pm.response.json().data).to.include({ cidade: 'São Paulo', uf: 'SP' }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rejeitar formato inválido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/localidades/cep/abc",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_adotante}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado', () => { pm.response.to.have.status(422); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
