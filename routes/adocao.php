@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Adocao\AdotanteController;
+use App\Http\Controllers\Adocao\LocalidadeController;
 use App\Http\Controllers\Adocao\SolicitacaoController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,3 +20,5 @@ Route::controller(SolicitacaoController::class)->prefix('solicitacoes')->group(f
     Route::put('{solicitacao}', 'update');
     Route::delete('{solicitacao}', 'destroy');
 });
+
+Route::get('localidades/cep/{cep}', LocalidadeController::class);

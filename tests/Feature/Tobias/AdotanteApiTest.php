@@ -2,8 +2,22 @@
 
 namespace Tests\Feature\Tobias;
 
+use App\Models\User;
+use Database\Seeders\AdotanteSeeder;
+
 class AdotanteApiTest extends ApiAdocaoTestCase
 {
+    public function test_seeder_cria_um_unico_perfil_para_a_conta_de_demonstracao(): void
+    {
+        $usuario = User::factory()->create(['email' => 'adotante@example.test', 'tipo' => 'adotante']);
+
+        $this->seed(AdotanteSeeder::class);
+        $this->seed(AdotanteSeeder::class);
+
+        $this->assertDatabaseCount('adotantes_perfis', 1);
+        $this->assertDatabaseHas('adotantes_perfis', ['usuario_id' => $usuario->id, 'cpf' => '12345678909']);
+    }
+
     public function test_rotas_exigem_token_e_retornam_json(): void
     {
         $this->get('/api/adotantes')
