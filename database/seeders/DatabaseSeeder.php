@@ -8,6 +8,12 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Tobias registra os seeders da equipe na ordem das dependências.
+        if (class_exists(UsuarioSeeder::class)) {
+            $this->call([UsuarioSeeder::class, AdotanteSeeder::class]);
+        }
+
+        if (class_exists(AnimalSeeder::class)) {
+            $this->call(AnimalSeeder::class);
+        }
     }
 }
