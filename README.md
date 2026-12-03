@@ -63,6 +63,26 @@ Para usar MySQL 8.4, siga o guia do seu sistema até copiar o `.env`. Crie um ba
 
 Rode `php artisan migrate --seed` no banco local para criar os dados de demonstração. O fluxo da coleção usa `admin@example.test` e `adotante@example.test`, ambos com a senha fictícia `senha1234`. O `AdotanteSeeder` prepara o perfil do adotante.
 
+## Frontend
+
+A pasta [frontend](frontend) contém uma interface simples em React + Vite conectada à API Laravel. Com o servidor da API rodando em `http://127.0.0.1:8000`, abra outro terminal e execute:
+
+```sh
+cd frontend
+npm install
+npm run dev
+```
+
+No Windows com PowerShell, caso a execução de scripts `.ps1` esteja desabilitada, use `npm.cmd install` e `npm.cmd run dev`.
+
+A interface ficará disponível em `http://127.0.0.1:5173` (o Vite faz proxy das requisições `/api` para `http://127.0.0.1:8000`). Ela cobre:
+
+- **Login e sessão** via tokens Sanctum (`POST /api/tokens` e `DELETE /api/tokens/atual`), com atalhos para preencher as contas de demonstração (`admin@example.test` e `adotante@example.test`).
+- **Animais**: listagem com filtro por status e paginação; adotantes podem solicitar adoção para animais disponíveis e administradores podem cadastrar, editar e remover animais.
+- **Solicitações**: acompanhamento de pedidos, cancelamento de solicitações pendentes e atualização de status (`em_analise`, `aprovado`, `rejeitado`) com observações pelo administrador.
+- **Adotantes / Meu perfil**: criação e edição do perfil de adotante (incluindo `cep`, `cidade` e `uf` opcionais, com preenchimento automático pelo ViaCEP via `GET /api/localidades/cep/{cep}`) e gestão de perfis pelo administrador.
+- **Tema claro e escuro**: alternância de modo escuro salva no navegador.
+
 ## Testes
 
 No **Postman**, use **Import** e selecione [docs/postman/adocao.postman_collection.json](docs/postman/adocao.postman_collection.json). A variável `base_url` começa em `http://127.0.0.1:8000`. Estas duas rotas podem ser verificadas assim que o servidor estiver rodando.
