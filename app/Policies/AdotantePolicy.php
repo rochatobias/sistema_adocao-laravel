@@ -2,34 +2,33 @@
 
 namespace App\Policies;
 
-use App\Models\Adotante;
+use App\Models\Animal;
 use App\Models\User;
 
-class AdotantePolicy
+class AnimalPolicy
 {
     public function viewAny(User $user): bool
     {
-        return in_array($user->tipo, ['admin', 'adotante'], true);
+        return true;
+    }
+
+    public function view(User $user, Animal $animal): bool
+    {
+        return true;
     }
 
     public function create(User $user): bool
     {
-        return $this->viewAny($user);
+        return $user->isAdmin();
     }
 
-    public function view(User $user, Adotante $adotante): bool
+    public function update(User $user, Animal $animal): bool
     {
-        return $user->tipo === 'admin'
-            || ($user->tipo === 'adotante' && $user->id === $adotante->usuario_id);
+        return $user->isAdmin();
     }
 
-    public function update(User $user, Adotante $adotante): bool
+    public function delete(User $user, Animal $animal): bool
     {
-        return $this->view($user, $adotante);
-    }
-
-    public function delete(User $user, Adotante $adotante): bool
-    {
-        return $this->view($user, $adotante);
+        return $user->isAdmin();
     }
 }
