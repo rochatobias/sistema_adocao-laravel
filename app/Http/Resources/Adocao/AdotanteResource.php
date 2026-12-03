@@ -16,6 +16,9 @@ class AdotanteResource extends JsonResource
             'telefone' => $this->telefone,
             'tipo_moradia' => $this->tipo_moradia,
             'tem_outros_pets' => $this->tem_outros_pets,
+            'cep' => $this->cep,
+            'cidade' => $this->cidade,
+            'uf' => $this->uf,
         ];
     }
 }

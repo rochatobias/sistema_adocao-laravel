@@ -86,4 +86,27 @@ class AdotanteApiTest extends ApiAdocaoTestCase
         $this->getJson("/api/adotantes/$id")->assertOk();
         $this->getJson('/api/adotantes')->assertJsonCount(1, 'data');
     }
+
+    public function test_perfil_aceita_cep_cidade_e_uf_opcionais(): void
+    {
+        $adotante = $this->conta();
+        $this->autenticar($adotante);
+
+        $dados = $this->dadosPerfil() + [
+            'cep' => '01001-000',
+            'cidade' => 'São Paulo',
+            'uf' => 'sp',
+        ];
+
+        $this->postJson('/api/adotantes', $dados)
+            ->assertCreated()
+            ->assertJsonPath('data.cep', '01001000')
+            ->assertJsonPath('data.cidade', 'São Paulo')
+            ->assertJsonPath('data.uf', 'SP');
+
+        $this->autenticar($this->conta());
+        $this->postJson('/api/adotantes', $this->dadosPerfil('98765432100') + ['cep' => '123', 'uf' => 'SPP'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['cep', 'uf']);
+    }
 }

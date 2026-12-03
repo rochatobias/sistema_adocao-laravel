@@ -19,10 +19,14 @@ class AdotanteRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        foreach (['cpf' => '/[.-]/', 'telefone' => '/[()\s-]/'] as $campo => $mascara) {
+        foreach (['cpf' => '/[.-]/', 'telefone' => '/[()\s-]/', 'cep' => '/[\s-]/'] as $campo => $mascara) {
             if (is_string($valor = $this->input($campo))) {
                 $this->merge([$campo => preg_replace($mascara, '', $valor)]);
             }
+        }
+
+        if (is_string($uf = $this->input('uf'))) {
+            $this->merge(['uf' => strtoupper(trim($uf))]);
         }
     }
 
@@ -45,6 +49,9 @@ class AdotanteRequest extends FormRequest
             'telefone' => ['required', 'string', 'regex:/^\d{10,11}$/D'],
             'tipo_moradia' => ['required', Rule::in(['Casa', 'Apartamento', 'Chácara'])],
             'tem_outros_pets' => ['sometimes', 'boolean'],
+            'cep' => ['nullable', 'string', 'regex:/^\d{8}$/D'],
+            'cidade' => ['nullable', 'string', 'max:100'],
+            'uf' => ['nullable', 'string', 'regex:/^[A-Z]{2}$/D'],
         ];
     }
 }

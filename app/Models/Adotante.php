@@ -10,7 +10,7 @@ class Adotante extends Model
 {
     protected $table = 'adotantes_perfis';
 
-    protected $fillable = ['usuario_id', 'cpf', 'telefone', 'tipo_moradia', 'tem_outros_pets'];
+    protected $fillable = ['usuario_id', 'cpf', 'telefone', 'tipo_moradia', 'tem_outros_pets', 'cep', 'cidade', 'uf'];
 
     protected function casts(): array
     {
