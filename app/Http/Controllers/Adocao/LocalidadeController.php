@@ -14,8 +14,14 @@ class LocalidadeController extends Controller
     {
         Validator::make(['cep' => $cep], ['cep' => ['required', 'regex:/^\d{8}$/D']])->validate();
 
+        $cliente = Http::acceptJson()->timeout(3);
+
+        if (PHP_OS_FAMILY === 'Windows' && defined('CURLSSLOPT_NATIVE_CA')) {
+            $cliente->withOptions(['curl' => [CURLOPT_SSL_OPTIONS => CURLSSLOPT_NATIVE_CA]]);
+        }
+
         try {
-            $resposta = Http::acceptJson()->timeout(3)->get("https://viacep.com.br/ws/{$cep}/json/");
+            $resposta = $cliente->get("https://viacep.com.br/ws/{$cep}/json/");
         } catch (ConnectionException) {
             abort(503, 'Consulta de CEP temporariamente indisponível.');
         }

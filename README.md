@@ -61,7 +61,7 @@ Para usar MySQL 8.4, siga o guia do seu sistema até copiar o `.env`. Crie um ba
 
 ### Dados para demonstração
 
-Depois de integrar as migrations de usuários e animais e os seeders da dupla, rode `php artisan migrate --seed` no banco local. O fluxo da coleção usa contas fictícias de administrador e adotante. Por padrão a coleção espera `admin@example.test` e `adotante@example.test`. Preencha as senhas que o `UsuarioSeeder` definir. O `AdotanteSeeder` prepara o perfil de `adotante@example.test`.
+Rode `php artisan migrate --seed` no banco local para criar os dados de demonstração. O fluxo da coleção usa `admin@example.test` e `adotante@example.test`, ambos com a senha fictícia `senha1234`. O `AdotanteSeeder` prepara o perfil do adotante.
 
 ## Testes
 
@@ -72,10 +72,10 @@ No **Postman**, use **Import** e selecione [docs/postman/adocao.postman_collecti
 | `GET /api/status` | `200` com `{"data":{"status":"ok"}}` |
 | `GET /api/rota-inexistente` | `404` em JSON, com o campo `message` |
 
-Após integrar o catálogo e a autenticação, preencha `senha_admin` e `senha_adotante` nas variáveis da coleção. Execute a pasta **Fluxo de adoção** em ordem. Ela obtém dois tokens, cadastra um animal, abre a solicitação, confere a restrição de aprovação e verifica que o animal fica como `adotado`. A pasta **ViaCEP** usa o token do adotante e pode ser executada separadamente. Deixe tokens e senhas em branco ao versionar uma nova exportação.
+Preencha `senha_admin` e `senha_adotante` nas variáveis da coleção. Execute a pasta **Fluxo de adoção** em ordem. Ela obtém dois tokens, cadastra um animal, abre a solicitação, confere a restrição de aprovação e verifica que o animal fica como `adotado`. A pasta **ViaCEP** usa o token do adotante e pode ser executada separadamente. Deixe tokens e senhas em branco ao versionar uma nova exportação.
 
 Rode `php artisan test` para executar os testes automatizados. Os [casos de teste e contratos](docs/TESTES.md) incluem exemplos de dados, respostas esperadas e as dependências entre os módulos.
 
 ## Estado do projeto
 
-Esta versão tem CRUD de perfis de adotantes, CRUD de solicitações, regras de adoção e consulta opcional de CEP. Para rodar o fluxo completo pelo Postman ainda é necessário integrar a emissão de tokens e o catálogo de animais. As instruções acima usam SQLite para instalação local. Antes de rodar as migrations com MySQL, integre a criação de `animais` na ordem indicada no [contrato de integração](docs/TESTES.md).
+A API inclui emissão e revogação de tokens, CRUD de animais, perfis de adotantes e solicitações, além da consulta opcional de CEP. O fluxo de adoção funciona independentemente do ViaCEP. Os testes automatizados usam SQLite.

@@ -44,4 +44,4 @@ Exemplo de corpo para cadastrar um perfil numa conta de adotante sem perfil ante
 
 Use `GET /api/localidades/cep/01001000` para verificar `200` com São Paulo e SP. Um parâmetro como `abc` deve retornar `422`. Um CEP inexistente retorna `404`, e uma falha do ViaCEP retorna `503`. Os testes PHP simulam as respostas do serviço externo.
 
-Na branch de adoção, os testes PHP usam SQLite em memória, tokens reais do Sanctum e dados de teste para o catálogo e os tipos de usuário. Após integrar a parte do Stheven, a pasta **Fluxo de adoção** do Postman deve ser executada contra a API rodando, com os seeders da versão integrada.
+Os testes PHP usam SQLite em memória. A pasta **Fluxo de adoção** do Postman testa a API em execução com as contas fictícias criadas pelos seeders e tokens emitidos pela própria API.
