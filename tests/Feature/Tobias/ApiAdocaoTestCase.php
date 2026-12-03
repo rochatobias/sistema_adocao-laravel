@@ -3,38 +3,13 @@
 namespace Tests\Feature\Tobias;
 
 use App\Models\User;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 abstract class ApiAdocaoTestCase extends TestCase
 {
     use RefreshDatabase;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        // Permite rodar os testes do módulo antes de integrar as migrations do catálogo e das contas.
-        if (! Schema::hasColumn('users', 'tipo')) {
-            Schema::table('users', fn (Blueprint $table) => $table->string('tipo')->default('adotante'));
-        }
-
-        if (! Schema::hasTable('animais')) {
-            Schema::create('animais', function (Blueprint $table): void {
-                $table->id();
-                $table->string('nome');
-                $table->string('especie');
-                $table->unsignedInteger('idade_anos');
-                $table->string('porte');
-                $table->boolean('vacinado')->default(false);
-                $table->string('status');
-                $table->timestamps();
-            });
-        }
-    }
 
     protected function conta(string $tipo = 'adotante'): User
     {

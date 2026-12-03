@@ -25,6 +25,8 @@ function formatarLocalidade(adotante) {
 export function AdotantesView({ usuario }) {
   const isAdmin = usuario.tipo === 'admin';
   const [adotantes, setAdotantes] = useState([]);
+  const [page, setPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
@@ -41,7 +43,12 @@ export function AdotantesView({ usuario }) {
     setLoading(true);
     setError('');
     try {
-      const res = await api.listarAdotantes(1);
+      const res = await api.listarAdotantes(page);
+      setLastPage(res.meta.last_page);
+      if (page > res.meta.last_page) {
+        setPage(res.meta.last_page);
+        return;
+      }
       const lista = res.data || [];
       setAdotantes(lista);
 
@@ -73,7 +80,7 @@ export function AdotantesView({ usuario }) {
 
   useEffect(() => {
     carregar();
-  }, []);
+  }, [page]);
 
   async function handleBuscarCep() {
     const limpo = form.cep.replace(/\D/g, '');
@@ -388,6 +395,18 @@ export function AdotantesView({ usuario }) {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {isAdmin && lastPage > 1 && (
+        <div className="pagination">
+          <button type="button" className="btn btn-sm" disabled={loading || page <= 1} onClick={() => setPage(page - 1)}>
+            Anterior
+          </button>
+          <span>Página {page} de {lastPage}</span>
+          <button type="button" className="btn btn-sm" disabled={loading || page >= lastPage} onClick={() => setPage(page + 1)}>
+            Próxima
+          </button>
         </div>
       )}
 

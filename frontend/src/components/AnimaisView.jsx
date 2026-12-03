@@ -43,6 +43,10 @@ export function AnimaisView({ usuario, onGoToPerfil, onSolicitacaoCriada }) {
         page: targetPage,
         status: targetStatus || undefined,
       });
+      if (targetPage > res.meta.last_page) {
+        setPage(res.meta.last_page);
+        return;
+      }
       setAnimais(res.data || []);
       setMeta(res.meta || null);
     } catch (err) {
