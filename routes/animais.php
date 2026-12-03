@@ -1,3 +1,7 @@
 <?php
 
-// Stheven registra as rotas do catálogo de animais neste arquivo.
+use App\Http\Controllers\Animais\AnimalController;
+use Illuminate\Support\Facades\Route;
+
+Route::apiResource('animais', AnimalController::class)
+    ->parameters(['animais' => 'animal']);
